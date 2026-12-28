@@ -1,11 +1,11 @@
 // Menus
 const menu = document.querySelector(".bg");
 document.addEventListener("click", (e) => {
-  if (menu.open && !menu.contains(e.target)) menu.open = false;
+  if (menu?.open && !menu.contains(e.target)) menu.open = false;
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (menu.open) {
+  if (menu?.open) {
     menu.open = false;
     menu.querySelector("summary").focus();
   }
@@ -180,7 +180,11 @@ document.querySelectorAll(".fw").forEach((box) => {
       const m = document.createElement("p");
       m.className = "msg bad";
       m.setAttribute("role", "alert");
-      m.textContent = "We could not send this just now. Your answers are still here. Please try again, or email info@phitech.com.pk.";
+      m.textContent = "We could not send this just now. Your answers are still here. Please try again, or ";
+      const other = document.createElement("a");
+      other.href = form.dataset.fallback || "mailto:info@phitech.com.pk";
+      other.textContent = form.dataset.fallback ? "use our registration form on Google" : "email info@phitech.com.pk";
+      m.append(other, ".");
       form.append(m);
       m.scrollIntoView({ block: "nearest" });
     }
@@ -189,7 +193,7 @@ document.querySelectorAll(".fw").forEach((box) => {
   });
 });
 
-// Links can choose an answer: contact-us.html?type=Training, hybrid-process-modelling.html?request=workshop
+// Links can choose an answer: contact-us.html?type=Training, hybrid-modelling-workshop.html?request=workshop
 const choose = (params) => {
   const type = document.querySelector(".fm [name=type]");
   if (type && [...type.options].some((o) => o.value === params.get("type"))) type.value = params.get("type");
@@ -212,3 +216,8 @@ document.querySelectorAll('a[href*="?request="]').forEach((a) =>
     box.querySelector("input").focus({ preventScroll: true });
   }),
 );
+
+// Copyright year: 2027 at launch, then the current year
+document.querySelectorAll(".yr").forEach((y) => {
+  y.textContent = Math.max(2027, new Date().getFullYear());
+});
