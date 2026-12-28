@@ -1,97 +1,214 @@
 // Menus
-const menu = document.querySelector('.bg');
-document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if (menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
-  document.querySelectorAll('.ni').forEach(n => n.classList.add('shut'));
+const menu = document.querySelector(".bg");
+document.addEventListener("click", (e) => {
+  if (menu.open && !menu.contains(e.target)) menu.open = false;
 });
-document.querySelectorAll('.ni').forEach(n => {
-  n.addEventListener('mouseenter', () => n.classList.remove('shut'));
-  n.addEventListener('focusin', e => { if (!n.contains(e.relatedTarget)) n.classList.remove('shut'); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (menu.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+  document.querySelectorAll(".ni").forEach((n) => n.classList.add("shut"));
+});
+document.querySelectorAll(".ni").forEach((n) => {
+  n.addEventListener("mouseenter", () => n.classList.remove("shut"));
+  n.addEventListener("focusin", (e) => {
+    if (!n.contains(e.relatedTarget)) n.classList.remove("shut");
+  });
   // On a touch screen wide enough for the full menu, the first tap opens it and the second follows the link.
-  const a = n.querySelector(':scope > a');
-  if (!n.querySelector('.dd, .mg')) return;
+  const a = n.querySelector(":scope > a");
+  if (!n.querySelector(".dd, .mg")) return;
   let touch = false;
-  a.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; });
-  a.addEventListener('click', e => {
-    if (!touch || n.classList.contains('open')) return;
+  a.addEventListener("pointerdown", (e) => {
+    touch = e.pointerType === "touch";
+  });
+  a.addEventListener("click", (e) => {
+    if (!touch || n.classList.contains("open")) return;
     e.preventDefault();
-    document.querySelectorAll('.ni.open').forEach(o => o.classList.remove('open'));
-    n.classList.remove('shut'); n.classList.add('open');
+    document.querySelectorAll(".ni.open").forEach((o) => o.classList.remove("open"));
+    n.classList.remove("shut");
+    n.classList.add("open");
   });
 });
-document.addEventListener('pointerdown', e => {
-  if (!e.target.closest('.ni')) document.querySelectorAll('.ni.open').forEach(o => o.classList.remove('open'));
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest(".ni")) document.querySelectorAll(".ni.open").forEach((o) => o.classList.remove("open"));
 });
-document.querySelectorAll('.mm details').forEach(d => d.addEventListener('toggle', () => {
-  if (d.open) document.querySelectorAll('.mm details[open]').forEach(o => { if (o !== d) o.open = false; });
-}));
+document.querySelectorAll(".mm details").forEach((d) =>
+  d.addEventListener("toggle", () => {
+    if (d.open)
+      document.querySelectorAll(".mm details[open]").forEach((o) => {
+        if (o !== d) o.open = false;
+      });
+  }),
+);
 
 // Solution explorer: hover or keyboard focus selects a solution
-document.querySelectorAll('.ex').forEach(ex => {
-  const items = [...ex.querySelectorAll('li')], pics = [...ex.querySelectorAll('.st img')], go = ex.querySelector('.exb');
-  const pick = n => {
-    items.forEach((x, i) => x.classList.toggle('on', i === n));
-    pics.forEach((x, i) => x.classList.toggle('on', i === n));
-    const a = items[n].querySelector('a');
-    go.href = a.getAttribute('href');
-    go.setAttribute('aria-label', 'Explore solution: ' + a.querySelector('h3').textContent);
+document.querySelectorAll(".ex").forEach((ex) => {
+  const items = [...ex.querySelectorAll("li")],
+    pics = [...ex.querySelectorAll(".st img")],
+    go = ex.querySelector(".exb");
+  const pick = (n) => {
+    items.forEach((x, i) => x.classList.toggle("on", i === n));
+    pics.forEach((x, i) => x.classList.toggle("on", i === n));
+    const a = items[n].querySelector("a");
+    go.href = a.getAttribute("href");
+    go.setAttribute("aria-label", "Explore solution: " + a.querySelector("h3").textContent);
   };
-  ex.classList.add('js');
-  pics.forEach(p => { p.loading = 'eager'; });
-  items.forEach((x, i) => ['mouseenter', 'focusin'].forEach(t => x.addEventListener(t, () => pick(i))));
+  ex.classList.add("js");
+  pics.forEach((p) => {
+    p.loading = "eager";
+  });
+  items.forEach((x, i) => ["mouseenter", "focusin"].forEach((t) => x.addEventListener(t, () => pick(i))));
   pick(0);
 });
 
 // Campaign source: kept for this tab only and added to form submissions
 const query = new URLSearchParams(location.search);
-const utm = [...query].filter(([k]) => k.startsWith('utm_'));
+const utm = [...query].filter(([k]) => k.startsWith("utm_"));
 try {
-  if (utm.length) sessionStorage.setItem('utm', JSON.stringify(utm));
+  if (utm.length) sessionStorage.setItem("utm", JSON.stringify(utm));
 } catch {}
-const source = () => { try { return JSON.parse(sessionStorage.getItem('utm')) || utm; } catch { return utm; } };
+const source = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem("utm")) || utm;
+  } catch {
+    return utm;
+  }
+};
 
 // Forms
-document.querySelectorAll('.fm').forEach(form => {
-  const type = form.querySelector('[name=type]');
-  if (type && [...type.options].some(o => o.value === query.get('type'))) type.value = query.get('type');
-  const say = (text, bad) => {
-    const m = document.createElement('p');
-    m.className = 'msg' + (bad ? ' bad' : ''); m.setAttribute('role', bad ? 'alert' : 'status'); m.textContent = text;
-    form.append(m); m.scrollIntoView({ block: 'nearest' });
+const PERSONAL =
+  /@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|aol|proton|protonmail|mail|gmx|zoho|yandex|fastmail)\.(com|net|me|co\.uk|co\.in)$/i;
+
+// Returns the message for a field that is not valid, or an empty string.
+const problem = (field) => {
+  const value = field.value.trim();
+  if (field.required && !value) {
+    if (field.tagName === "SELECT") return "Please choose one.";
+    return field.type === "file" ? "Please attach your CV." : "Please fill this in.";
+  }
+  if (field.type === "email" && value) {
+    if (!field.checkValidity() || !/@.+\../.test(value)) return "Enter an email address like name@company.com.";
+    if ("company" in field.dataset && PERSONAL.test(value)) return "Please use your company email address. Personal addresses are not accepted.";
+  }
+  if (field.type === "tel" && value && !/^\+?[\d\s().-]{7,20}$/.test(value)) return "Enter a phone number like +92 51 4950 907.";
+  if (field.type === "file" && field.files[0]) {
+    const file = field.files[0];
+    if (file.size > 5 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(file.name)) return "Attach a PDF or Word file of up to 5 MB.";
+  }
+  return "";
+};
+
+const clearError = (field) => {
+  document.getElementById(field.id + "-err")?.remove();
+  field.removeAttribute("aria-invalid");
+  field.removeAttribute("aria-describedby");
+};
+
+const showError = (field, text) => {
+  const p = document.createElement("p");
+  p.className = "err";
+  p.id = field.id + "-err";
+  p.textContent = text;
+  if (field.tagName === "FIELDSET") field.append(p);
+  else field.after(p);
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", p.id);
+};
+
+document.querySelectorAll(".fw").forEach((box) => {
+  const form = box.querySelector("form"),
+    done = box.querySelector(".done"),
+    button = form.querySelector("[type=submit]");
+  const label = button.textContent;
+  const group = form.querySelector("fieldset[data-required]");
+  const fields = [...form.querySelectorAll("input, select, textarea")].filter((f) => f.type !== "checkbox" && f.name !== "website");
+
+  const check = (field) => {
+    clearError(field);
+    const text = field === group ? (group.querySelector(":checked") ? "" : "Please choose at least one.") : problem(field);
+    if (text) showError(field, text);
+    return !text;
   };
-  form.addEventListener('submit', async e => {
+  // Once a field has an error, check it again as soon as it changes.
+  form.addEventListener("input", (e) => {
+    const field = e.target.closest("fieldset") || e.target;
+    if (field.hasAttribute("aria-invalid")) check(field);
+  });
+
+  const finish = (staging) => {
+    form.reset();
+    form.hidden = true;
+    done.querySelector(".snd").hidden = !staging;
+    done.hidden = false;
+    done.focus({ preventScroll: true });
+    done.scrollIntoView({ block: "center" });
+  };
+  done.querySelector("button").addEventListener("click", () => {
+    done.hidden = true;
+    form.hidden = false;
+    form.querySelector("input").focus();
+  });
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    form.querySelectorAll('.err, .msg').forEach(x => x.remove());
-    let first;
-    form.querySelectorAll('input, textarea, select').forEach(i => {
-      if (i.name === 'website') return;
-      i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby');
-      let text = '';
-      if (i.required && !i.value.trim()) text = i.tagName === 'SELECT' ? 'Please choose one.' : i.type === 'file' ? 'Please attach your CV.' : 'Please fill this in.';
-      else if (i.type === 'email' && !i.checkValidity()) text = 'Enter an email address like name@company.com.';
-      else if (i.type === 'file' && i.files[0] && (i.files[0].size > 5242880 || !/\.(pdf|docx?)$/i.test(i.files[0].name))) text = 'Attach a PDF or Word file of up to 5 MB.';
-      if (!text) return;
-      const p = document.createElement('div');
-      p.className = 'err'; p.id = i.id + '-err'; p.textContent = text;
-      i.after(p); i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', p.id);
-      first = first || i;
-    });
-    if (first) { first.focus(); return; }
-    if (form.elements.website.value) return;
-    if (!form.dataset.endpoint) { say('Staging site: the form works, but nothing was sent. Delivery will be connected before launch.'); return; }
-    const button = form.querySelector('button'), data = new FormData(form);
-    data.delete('website'); data.append('form', form.dataset.kind); data.append('page', location.pathname);
+    form.querySelector(".msg")?.remove();
+    const wrong = [...(group ? [group] : []), ...fields].filter((f) => !check(f));
+    if (wrong.length) {
+      (wrong[0] === group ? group.querySelector("input") : wrong[0]).focus();
+      return;
+    }
+    if (form.elements.website.value) return; // filled in only by spam robots
+    const endpoint = form.getAttribute("action");
+    if (!endpoint) {
+      finish(true);
+      return;
+    }
+    const data = new FormData(form);
+    data.delete("website");
+    data.append("form", form.dataset.kind);
+    data.append("page", location.pathname);
     source().forEach(([k, v]) => data.append(k, v));
     button.disabled = true;
+    button.textContent = "Sending…";
     try {
-      const r = await fetch(form.dataset.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error(r.status);
-      form.reset(); say(form.dataset.ok);
+      const reply = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      if (!reply.ok) throw new Error(reply.status);
+      finish(false);
     } catch {
-      say('We could not send this just now. Please try again, or email info@phitech.com.pk.', true);
+      const m = document.createElement("p");
+      m.className = "msg bad";
+      m.setAttribute("role", "alert");
+      m.textContent = "We could not send this just now. Your answers are still here. Please try again, or email info@phitech.com.pk.";
+      form.append(m);
+      m.scrollIntoView({ block: "nearest" });
     }
     button.disabled = false;
+    button.textContent = label;
   });
 });
+
+// Links can choose an answer: contact-us.html?type=Training, hybrid-process-modelling.html?request=workshop
+const choose = (params) => {
+  const type = document.querySelector(".fm [name=type]");
+  if (type && [...type.options].some((o) => o.value === params.get("type"))) type.value = params.get("type");
+  const boxes = document.querySelectorAll(".fm [data-key]");
+  if ([...boxes].some((b) => b.dataset.key === params.get("request")))
+    boxes.forEach((b) => {
+      b.checked = b.dataset.key === params.get("request");
+    });
+};
+choose(query);
+document.querySelectorAll('a[href*="?request="]').forEach((a) =>
+  a.addEventListener("click", (e) => {
+    const url = new URL(a.href);
+    if (url.pathname !== location.pathname || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const box = document.querySelector(".reg .fw");
+    if (!box.querySelector(".done").hidden) box.querySelector(".done button").click();
+    choose(url.searchParams);
+    document.getElementById("register").scrollIntoView();
+    box.querySelector("input").focus({ preventScroll: true });
+  }),
+);
