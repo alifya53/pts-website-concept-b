@@ -318,3 +318,8 @@ html{scroll-padding-top:100px}
 .strip p a,[style*="D8ECF8"] a:not(.btn){color:var(--deep)!important}
 @media(max-width:1120px){.ex li.on a{background:none}.ex li.on h3{color:inherit}}
 @media(min-width:761px) and (max-width:1000px){.facts.cr4{grid-template-columns:repeat(2,minmax(0,1fr))}.facts.cr4>div{padding:28px 20px 28px 0}.facts.cr4>div:nth-child(even){padding-left:28px}.facts.cr4>div:nth-child(odd){border-left:0;padding-left:0}.facts.cr4>div:nth-child(n+3){border-top:1px solid var(--line)}.pl h3{font-size:17px;overflow-wrap:anywhere}}
+.hmv.sh::after{content:"";position:absolute;inset:0;background:rgba(7,80,133,.5)}
+.hmv svg.mo{z-index:1;inset:9% 5% 9% 21%;width:74%;height:82%}.hmv svg.mo text{font-family:Archivo,Arial,sans-serif}
+.regb{width:100%;display:grid;gap:14px;justify-items:start;align-self:start}.regb .btn{width:100%;white-space:normal;text-align:center}
+@media(max-width:760px){.hmv svg.mo{inset:20% 5% 5%;width:90%;height:75%}}
+.hmb .tag{text-wrap:balance}.camp .btn{text-align:center}

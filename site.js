@@ -51,9 +51,6 @@ try {
   if (utm.length) sessionStorage.setItem('utm', JSON.stringify(utm));
 } catch {}
 const source = () => { try { return JSON.parse(sessionStorage.getItem('utm')) || utm; } catch { return utm; } };
-if (source().length) document.querySelectorAll('a[href*="docs.google.com/forms"], a[href*="forms.gle"]').forEach(a => {
-  const u = new URL(a.href); source().forEach(([k, v]) => u.searchParams.set(k, v)); a.href = u;
-});
 
 // Forms
 document.querySelectorAll('.fm').forEach(form => {
