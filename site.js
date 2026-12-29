@@ -197,6 +197,8 @@ document.querySelectorAll(".fw").forEach((box) => {
 const choose = (params) => {
   const type = document.querySelector(".fm [name=type]");
   if (type && [...type.options].some((o) => o.value === params.get("type"))) type.value = params.get("type");
+  const area = document.querySelector('.fm[data-kind="enquiry"] [name=area]');
+  if (area && [...area.options].some((o) => o.value === params.get("area"))) area.value = params.get("area");
   const boxes = document.querySelectorAll(".fm [data-key]");
   if ([...boxes].some((b) => b.dataset.key === params.get("request")))
     boxes.forEach((b) => {
@@ -221,3 +223,29 @@ document.querySelectorAll('a[href*="?request="]').forEach((a) =>
 document.querySelectorAll(".yr").forEach((y) => {
   y.textContent = Math.max(2027, new Date().getFullYear());
 });
+
+// Certificate: opens larger in place; without JavaScript the link opens the image
+document.querySelectorAll("[data-zoom]").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const box = document.createElement("dialog"),
+      shut = document.createElement("button"),
+      pic = document.createElement("img");
+    box.className = "zoom";
+    shut.className = "btn";
+    shut.type = "button";
+    shut.textContent = "Close";
+    pic.src = a.href;
+    pic.alt = a.querySelector("img").alt;
+    box.append(shut, pic);
+    document.body.append(box);
+    shut.addEventListener("click", () => box.close());
+    box.addEventListener("click", (x) => x.target === box && box.close());
+    box.addEventListener("close", () => {
+      box.remove();
+      a.focus();
+    });
+    box.showModal();
+  }),
+);
