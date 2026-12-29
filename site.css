@@ -2870,7 +2870,6 @@ html {
 .phb a:hover {
   color: var(--blue);
 }
-.crd.pn,
 .crd:has(.cert) {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
@@ -2970,7 +2969,6 @@ html {
   .d.nar {
     margin: 0;
   }
-  .crd.pn,
   .crd:has(.cert) {
     grid-template-columns: 1fr;
   }
