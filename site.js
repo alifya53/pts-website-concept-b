@@ -182,13 +182,18 @@ document.querySelectorAll(".fw").forEach((box) => {
     button.textContent = "Sending…";
     try {
       const reply = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
-      if (!reply.ok) throw new Error(reply.status);
+      if (reply.status === 400 || reply.status === 429) throw new Error((await reply.json()).message);
+      if (!reply.ok) throw new Error();
       finish(false);
-    } catch {
+    } catch (problem) {
       const m = document.createElement("p");
       m.className = "msg bad";
       m.setAttribute("role", "alert");
-      m.textContent = "We could not send this just now. Your answers are still here. Please try again, or ";
+      const why =
+        problem instanceof TypeError || !problem.message
+          ? "We could not send this just now. Your answers are still here. Please try again"
+          : problem.message + " You can change your answers and send again";
+      m.textContent = why + ", or ";
       const other = document.createElement("a");
       other.href = form.dataset.fallback || "mailto:" + form.dataset.mail;
       other.textContent = form.dataset.fallback ? "use our registration form on Google" : "email " + form.dataset.mail;
