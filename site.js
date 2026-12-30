@@ -63,26 +63,13 @@ document.querySelectorAll(".ex").forEach((ex) => {
   pick(0);
 });
 
-// Campaign source: kept for this tab only and added to form submissions
-const query = new URLSearchParams(location.search);
-const utm = [...query].filter(([k]) => k.startsWith("utm_"));
-try {
-  if (utm.length) sessionStorage.setItem("utm", JSON.stringify(utm));
-} catch {}
-const source = () => {
-  try {
-    return JSON.parse(sessionStorage.getItem("utm")) || utm;
-  } catch {
-    return utm;
-  }
-};
-
 // Forms
 const PERSONAL =
   /@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|aol|proton|protonmail|mail|gmx|zoho|yandex|fastmail)\.(com|net|me|co\.uk|co\.in)$/i;
 
 // Returns the message for a field that is not valid, or an empty string.
 const problem = (field) => {
+  if (field.type === "checkbox") return field.checked ? "" : "Please tick this box to continue.";
   const value = field.value.trim();
   if (field.required && !value) {
     if (field.tagName === "SELECT") return "Please choose one.";
@@ -93,6 +80,8 @@ const problem = (field) => {
     if ("company" in field.dataset && PERSONAL.test(value)) return "Please use your company email address. Personal addresses are not accepted.";
   }
   if (field.type === "tel" && value && !/^\+?[\d\s().-]{7,20}$/.test(value)) return "Enter a phone number like +92 51 4950 907.";
+  if (field.type === "number" && value && !(Number(value) >= Number(field.min || 0) && Number.isInteger(Number(value))))
+    return "Enter " + field.min + " or more.";
   if (field.type === "file" && field.files[0]) {
     const file = field.files[0];
     if (file.size > 5 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(file.name)) return "Attach a PDF or Word file of up to 5 MB.";
@@ -112,6 +101,7 @@ const showError = (field, text) => {
   p.id = field.id + "-err";
   p.textContent = text;
   if (field.tagName === "FIELDSET") field.append(p);
+  else if (field.type === "checkbox") field.closest("div").append(p);
   else field.after(p);
   field.setAttribute("aria-invalid", "true");
   field.setAttribute("aria-describedby", p.id);
@@ -122,11 +112,30 @@ document.querySelectorAll(".fw").forEach((box) => {
     done = box.querySelector(".done"),
     button = form.querySelector("[type=submit]");
   const label = button.textContent;
+
+  // Questions that depend on another answer, such as the academic level of students
+  const depend = [...form.querySelectorAll("[data-show]")];
+  const arrange = () =>
+    depend.forEach((part) => {
+      const [name, answers] = part.dataset.show.split(":");
+      const on = answers.split("|").includes(form.elements[name].value);
+      part.hidden = !on;
+      part.querySelectorAll("input, select").forEach((f) => {
+        f.disabled = !on;
+        if (!on) clearError(f);
+      });
+    });
+  form.addEventListener("change", arrange);
+  form.addEventListener("reset", () => setTimeout(arrange));
+  arrange();
   const group = form.querySelector("fieldset[data-required]");
-  const fields = [...form.querySelectorAll("input, select, textarea")].filter((f) => f.type !== "checkbox" && f.name !== "website");
+  const fields = [...form.querySelectorAll("input, select, textarea")].filter(
+    (f) => (f.type !== "checkbox" || f.required) && f.type !== "hidden" && f.name !== "website",
+  );
 
   const check = (field) => {
     clearError(field);
+    if (field.disabled) return true;
     const text = field === group ? (group.querySelector(":checked") ? "" : "Please choose at least one.") : problem(field);
     if (text) showError(field, text);
     return !text;
@@ -169,7 +178,6 @@ document.querySelectorAll(".fw").forEach((box) => {
     data.delete("website");
     data.append("form", form.dataset.kind);
     data.append("page", location.pathname);
-    source().forEach(([k, v]) => data.append(k, v));
     button.disabled = true;
     button.textContent = "Sending…";
     try {
@@ -182,8 +190,8 @@ document.querySelectorAll(".fw").forEach((box) => {
       m.setAttribute("role", "alert");
       m.textContent = "We could not send this just now. Your answers are still here. Please try again, or ";
       const other = document.createElement("a");
-      other.href = form.dataset.fallback || "mailto:info@phitech.com.pk";
-      other.textContent = form.dataset.fallback ? "use our registration form on Google" : "email info@phitech.com.pk";
+      other.href = form.dataset.fallback || "mailto:" + form.dataset.mail;
+      other.textContent = form.dataset.fallback ? "use our registration form on Google" : "email " + form.dataset.mail;
       m.append(other, ".");
       form.append(m);
       m.scrollIntoView({ block: "nearest" });
@@ -194,11 +202,14 @@ document.querySelectorAll(".fw").forEach((box) => {
 });
 
 // Links can choose an answer: contact-us.html?type=Training, hybrid-modelling-workshop.html?request=workshop
+const query = new URLSearchParams(location.search);
 const choose = (params) => {
   const type = document.querySelector(".fm [name=type]");
   if (type && [...type.options].some((o) => o.value === params.get("type"))) type.value = params.get("type");
   const area = document.querySelector('.fm[data-kind="enquiry"] [name=area]');
   if (area && [...area.options].some((o) => o.value === params.get("area"))) area.value = params.get("area");
+  const message = document.querySelector('.fm[data-kind="enquiry"] [name=message]');
+  if (message && params.get("industry") && !message.value) message.value = "Industry: " + params.get("industry").slice(0, 60) + "\n";
   const boxes = document.querySelectorAll(".fm [data-key]");
   if ([...boxes].some((b) => b.dataset.key === params.get("request")))
     boxes.forEach((b) => {

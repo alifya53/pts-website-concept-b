@@ -1072,7 +1072,7 @@ body {
   font-size: 14px;
   color: var(--mute);
 }
-.ft .lgx span {
+.ft .lgx > span:last-child {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 24px;
@@ -1962,7 +1962,7 @@ html {
     font-size: 16px;
   }
   .hmv {
-    height: 190px;
+    height: 250px;
     clip-path: polygon(0 44px, 50% 0, 100% 44px, 100% 100%, 0 100%);
   }
   .camp .btn {
@@ -2107,18 +2107,18 @@ html {
 }
 .hmv svg.mo {
   z-index: 1;
-  inset: 9% 5% 9% 21%;
-  width: 74%;
-  height: 82%;
+  inset: 10% 5% 10% 24%;
+  width: 71%;
+  height: 80%;
 }
 .hmv svg.mo text {
   font-family: Archivo, Arial, sans-serif;
 }
 @media (max-width: 760px) {
   .hmv svg.mo {
-    inset: 20% 5% 5%;
+    inset: 15% 5% 5%;
     width: 90%;
-    height: 75%;
+    height: 80%;
   }
 }
 .hmb .tag {
@@ -2870,56 +2870,9 @@ html {
 .phb a:hover {
   color: var(--blue);
 }
-.crd:has(.cert) {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  gap: 40px 72px;
-  align-items: center;
-}
 .crd .scope {
   width: 100%;
   margin-top: 16px;
-}
-.cert a {
-  display: grid;
-  gap: 14px;
-  justify-items: center;
-}
-.cert img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  background: #fff;
-}
-.cert span {
-  color: var(--deep);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  padding: 8px;
-}
-.zoom {
-  margin: auto;
-  border: 0;
-  padding: 16px;
-  background: #fff;
-  width: min(900px, 94vw);
-  max-height: 94vh;
-  overflow: auto;
-}
-.zoom::backdrop {
-  background: rgba(18, 34, 45, 0.8);
-}
-.zoom .btn {
-  position: sticky;
-  top: 0;
-  margin: 0 0 12px auto;
-  display: flex;
-  width: max-content;
-}
-.zoom img {
-  width: 100%;
-  height: auto;
 }
 .end .btn.g {
   border: 1px solid #fff;
@@ -2969,12 +2922,6 @@ html {
   .d.nar {
     margin: 0;
   }
-  .crd:has(.cert) {
-    grid-template-columns: 1fr;
-  }
-  .cert {
-    max-width: 340px;
-  }
 }
 @media (max-width: 760px) {
   .icl,
@@ -3008,5 +2955,273 @@ html {
   }
   .crd .scope dd + dt {
     margin-top: 10px;
+  }
+}
+
+/* ---- 30 December: entries managed in WordPress, final copy ---- */
+.pg .h3 {
+  font-size: 21px;
+  line-height: 1.25;
+}
+.pg .big3 {
+  font-size: 26px;
+}
+.big2 {
+  font-size: 23px;
+  max-width: 74ch;
+}
+.evr h3 a:hover,
+.evr h2 a:hover {
+  color: var(--blue);
+}
+.evr .fct {
+  color: var(--ink) !important;
+  font-weight: 600;
+}
+.evr li p + p,
+.evr h2 + p {
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.evr li p + p {
+  color: var(--mute);
+}
+.rows.two2 > li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.dlg {
+  display: grid;
+  gap: 22px;
+}
+.dlg + .dlg {
+  margin-top: 48px;
+}
+.cards a > .tl {
+  display: inline-block;
+  margin-top: 10px;
+}
+.sbt {
+  font-size: 21px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.fcts {
+  border-bottom: 1px solid var(--line);
+}
+.fcts > div {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 4px 24px;
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+}
+.fcts dt {
+  color: var(--mute);
+}
+.fcts dd {
+  font-weight: 600;
+}
+.side .fcts > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.trl {
+  margin-top: 64px;
+}
+.trb .tick li,
+.trl .tick li {
+  font-size: 17px;
+}
+.shut2 {
+  font-weight: 600;
+  padding: 12px 0;
+}
+.pg .card {
+  background: #fff;
+  padding: 36px;
+}
+.crs {
+  background: var(--sky);
+  padding: 16px 18px;
+  display: grid;
+  gap: 2px;
+}
+.fm [data-show][hidden] {
+  display: none;
+}
+.fm .agr label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.fm .agr label span {
+  color: var(--ink);
+  font-weight: 500;
+}
+.fm .agr input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+  accent-color: var(--blue);
+}
+.vac h2:first-child {
+  margin-top: 0 !important;
+}
+.vac {
+  max-width: none;
+}
+.stick {
+  position: sticky;
+  top: 108px;
+}
+.pg .prose ul:not([class]) {
+  list-style: disc;
+  padding-left: 22px;
+}
+.pg .prose ol:not([class]) {
+  list-style: decimal;
+  padding-left: 22px;
+}
+.pg .prose h3 {
+  margin-top: 32px !important;
+}
+.pg .prose a:not(.btn) {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pg .prose img {
+  height: auto;
+}
+.pg .prose figure {
+  margin: 0;
+}
+.pg .prose blockquote {
+  margin: 0;
+  border-left: 4px solid var(--blue);
+  padding-left: 22px;
+}
+.pg .prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.pg .prose :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  text-align: left;
+}
+.lpb {
+  margin-top: 14px;
+}
+.pg a.tl2 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.pg a.tl2:hover {
+  color: var(--blue);
+}
+.offc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  font-size: 16px;
+}
+.lg.cw > * {
+  min-height: 92px;
+}
+@media (max-width: 1120px) {
+  .stick {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .fcts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 12px 0;
+  }
+  .rows.two2 > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trl {
+    margin-top: 44px;
+    gap: 40px;
+  }
+  .pg .card {
+    padding: 24px 18px;
+  }
+  .big2 {
+    font-size: 19px;
+  }
+}
+
+/* Certificate */
+.crd:has(.cert) {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 40px 72px;
+  align-items: center;
+}
+.cert a {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.cert img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.cert span {
+  color: var(--deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 8px;
+}
+.zoom {
+  margin: auto;
+  border: 0;
+  padding: 16px;
+  background: #fff;
+  width: min(900px, 94vw);
+  max-height: 94vh;
+  overflow: auto;
+}
+.zoom::backdrop {
+  background: rgba(18, 34, 45, 0.8);
+}
+.zoom .btn {
+  position: sticky;
+  top: 0;
+  margin: 0 0 12px auto;
+  display: flex;
+  width: max-content;
+}
+.zoom img {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 1120px) {
+  .crd:has(.cert) {
+    grid-template-columns: 1fr;
+  }
+  .cert {
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .pl p,
+  .pl h3 {
+    hyphens: auto;
   }
 }
