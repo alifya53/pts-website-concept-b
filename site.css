@@ -3730,3 +3730,17 @@ iframe.vp {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
+@media (min-width: 761px) and (max-width: 900px) {
+  .phx {
+    font-size: 15.5px;
+  }
+  .top .w,
+  .ubr .w {
+    font-size: 14px;
+    gap: 16px;
+  }
+  .ubc {
+    gap: 18px;
+    flex: none;
+  }
+}
