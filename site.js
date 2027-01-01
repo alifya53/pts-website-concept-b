@@ -240,7 +240,7 @@ document.querySelectorAll(".yr").forEach((y) => {
   y.textContent = Math.max(2027, new Date().getFullYear());
 });
 
-// Certificate: opens larger in place; without JavaScript the link opens the image
+// Certificates: open larger in place; without JavaScript the link opens the image
 document.querySelectorAll("[data-zoom]").forEach((a) =>
   a.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -253,7 +253,7 @@ document.querySelectorAll("[data-zoom]").forEach((a) =>
     shut.type = "button";
     shut.textContent = "Close";
     pic.src = a.href;
-    pic.alt = a.querySelector("img").alt;
+    pic.alt = a.dataset.zoom || a.querySelector("img").alt;
     box.append(shut, pic);
     document.body.append(box);
     shut.addEventListener("click", () => box.close());
@@ -265,3 +265,90 @@ document.querySelectorAll("[data-zoom]").forEach((a) =>
     box.showModal();
   }),
 );
+
+// Videos load only when the visitor presses Play
+document.querySelectorAll("[data-video]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const f = document.createElement("iframe");
+    f.className = "vp";
+    f.src = b.dataset.video;
+    f.title = b.textContent.replace("Play video: ", "");
+    f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    b.replaceWith(f);
+    f.focus();
+  }),
+);
+
+// Cookie choice. Optional tools load only after a yes, and stop after a no.
+{
+  const bar = document.querySelector(".pts-ck"),
+    set = document.querySelector(".ckd");
+  if (bar) {
+    const KEY = "pts-cookies",
+      id = bar.dataset.ga,
+      tick = set.querySelector("input");
+    let choice = null,
+      running = false;
+    try {
+      choice = localStorage.getItem(KEY);
+    } catch {}
+    const load = () => {
+      if (!id || running) return;
+      running = true;
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () {
+        dataLayer.push(arguments);
+      };
+      gtag("js", new Date());
+      gtag("config", id, { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: location.origin + location.pathname });
+      document.head.append(s);
+    };
+    const decide = (value) => {
+      choice = value;
+      try {
+        localStorage.setItem(KEY, value);
+      } catch {}
+      bar.hidden = true;
+      if (set.open) set.close();
+      if (value === "yes") return load();
+      // Withdrawn: remove the analytics cookies, and reload if analytics was running.
+      const had = document.cookie
+        .split("; ")
+        .map((c) => c.split("=")[0])
+        .filter((n) => /^_ga/.test(n));
+      const parts = location.hostname.split(".");
+      if (running && id) window["ga-disable-" + id] = true;
+      had.forEach((n) =>
+        ["", ...parts.map((_, i) => "; domain=." + parts.slice(i).join("."))].forEach((d) => {
+          document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" + d;
+        }),
+      );
+      if (running) location.reload();
+    };
+    const open = () => {
+      tick.checked = choice === "yes";
+      set.showModal();
+    };
+    document.querySelectorAll("[data-ck]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const a = b.dataset.ck;
+        if (a === "open") open();
+        else decide(a === "save" ? (tick.checked ? "yes" : "no") : a);
+      }),
+    );
+    set.addEventListener("click", (e) => e.target === set && set.close());
+    document.querySelectorAll("[data-cookies]").forEach((a) => {
+      a.hidden = false;
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        open();
+      });
+    });
+    if (choice === "yes") load();
+    else if (choice !== "no") bar.hidden = false;
+  }
+}

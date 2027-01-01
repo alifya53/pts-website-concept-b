@@ -281,15 +281,15 @@
                     <div class="hp" aria-hidden="true">
                       <label for="hp-enquiry">Leave this empty</label><input id="hp-enquiry" name="website" tabindex="-1" autocomplete="off" />
                     </div>
-                    <p class="f">
-                      We use these details only to deal with your enquiry. Please do not include confidential plant data. Read our
-                      <a class="tl" href="privacy-policy.html">Privacy Policy</a>.
+                    <p class="f ntc">
+                      We use the information you provide to respond to your enquiry and manage related business communications. Please do not include
+                      confidential plant or client data. For details, see our <a class="tl" href="privacy-policy.html">Privacy Policy</a>.
                     </p>
                     <div class="f"><button class="btn" type="submit">Send Enquiry</button></div>
                   </form>
                   <div class="done" hidden tabindex="-1">
                     <h3>Thank you for contacting Phi Tech Solutions.</h3>
-                    <p>Our team will review your enquiry and reply to the email address you gave.</p>
+                    <p>Your enquiry has been received. Our team will review it and contact you using the details provided.</p>
                     <p class="snd" hidden><b>Staging note:</b> this is the screen visitors will see. Nothing was sent.</p>
                     <button class="btn o" type="button">Send another enquiry</button>
                   </div>
@@ -331,16 +331,12 @@
               <div>
                 <h3>Wah Cantt Office</h3>
                 <p>No. 18, Street 2, M Block, New City Phase II, Wah Cantt, Pakistan.</p>
-                <a class="tl" href="https://www.google.com/maps/search/?api=1&amp;query=New+City+Phase+II+Wah+Cantt+Pakistan" target="_blank" rel="noopener"
-                  >Open in Google Maps<span class="vh">: Wah Cantt</span></a
-                >
+                <!--MAP:wah-->
               </div>
               <div>
                 <h3>Islamabad Office</h3>
                 <p>1st Floor, 6B Street 57, F-10 Markaz F 10/3 F-10, Islamabad, 44000, Pakistan.</p>
-                <a class="tl" href="https://www.google.com/maps/search/?api=1&amp;query=Street+57+F-10%2F3+Islamabad+Pakistan" target="_blank" rel="noopener"
-                  >Open in Google Maps<span class="vh">: Islamabad</span></a
-                >
+                <!--MAP:isb-->
               </div>
             </div>
             <p class="note offc">
@@ -473,15 +469,43 @@
             ><a class="tl" href="https://phi-sec.com/" target="_blank" rel="noopener">Visit phi-sec.com</a>
           </div>
           <div class="lgx">
-            <span>© <span class="yr">2027</span> Phi Tech Solutions (Private) Limited</span
+            <span>© <span class="yr">2027</span> Phi Tech Solutions (Private) Limited. All rights reserved.</span
             ><span
               ><a href="https://www.linkedin.com/company/phi-tech-solutions-aspentech-partner-network/" target="_blank" rel="noopener">LinkedIn</a
-              ><a href="privacy-policy.html">Privacy Policy</a><a href="cookie-policy.html">Cookie Policy</a><a href="terms-of-use.html">Terms of Use</a
+              ><a href="privacy-policy.html">Privacy Policy</a><a href="cookie-policy.html">Cookie Policy</a
+              ><a href="cookie-policy.html" data-cookies hidden>Cookie Settings</a><a href="terms-of-use.html">Terms of Use</a
               ><a href="contact-us.html">Contact Us</a></span
             >
           </div>
         </div>
       </footer>
     </div>
+    <div class="pts-ck" role="region" aria-label="Cookie choice" data-ga="" hidden>
+      <p>
+        We use essential technologies to make this website work. With your permission, we also use optional technologies to improve your experience and measure
+        website use where enabled. You can change your preferences at any time. Read our <a href="cookie-policy.html">Cookie Policy</a>.
+      </p>
+      <div class="ckb">
+        <button type="button" class="btn" data-ck="yes">Accept optional cookies</button
+        ><button type="button" class="btn" data-ck="no">Reject optional cookies</button
+        ><button type="button" class="btn o" data-ck="open">Manage preferences</button>
+      </div>
+    </div>
+    <dialog class="ckd" aria-labelledby="ckd-t">
+      <h2 id="ckd-t">Cookie Settings</h2>
+      <div class="cko">
+        <b>Essential</b><span>Always active</span>
+        <p>Needed for the website to work and to remember your choice.</p>
+      </div>
+      <div class="cko">
+        <label for="ckd-a"><b>Analytics</b></label
+        ><input type="checkbox" id="ckd-a" />
+        <p>Help us understand how the website is used and identify technical or content improvements.</p>
+      </div>
+      <div class="ckb">
+        <button type="button" class="btn" data-ck="save">Save choices</button><button type="button" class="btn o" data-ck="no">Reject optional cookies</button
+        ><button type="button" class="btn o" data-ck="yes">Accept optional cookies</button>
+      </div>
+    </dialog>
   </body>
 </html>
